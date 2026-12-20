@@ -378,6 +378,9 @@ export function registerSandboxTools(server: McpServer, ctx: McpCtx) {
       try {
         const instance = await resolveInstance(instance_id, userId);
 
+        // Without the slash, "@host/x" would change the host and leak the API key
+        if (!path.startsWith("/")) throw new Error("path must start with '/'");
+
         const local = isLocalMode();
         const publicHost = `${instance.subdomain}.${INFRA_DOMAIN}`;
         const targetUrl = `${local ? "http" : "https"}://${publicHost}${path}`;
