@@ -1,6 +1,6 @@
 # OCL Nexus Local — Integration Tests
 
-All tests run against a live local stack (`docker compose up -d`).
+All tests run against a live local stack (`docker compose up -d`). They need a real API key: made-up `nx_` tokens are rejected.
 
 ## Setup
 

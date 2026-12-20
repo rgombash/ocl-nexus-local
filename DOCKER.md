@@ -235,6 +235,8 @@ docker run --rm -v nexus-db-data:/data -v $(pwd):/backup alpine tar czf /backup/
 
 All ports are published on `127.0.0.1` only. **Do not expose them to the internet or an untrusted network** — the dashboard has no login in local mode. `NEXUS_BIND_ADDRESS` changes the bind address; read [Network exposure](README.md#network-exposure) first.
 
+The REST API (`/api/v1/*`) and MCP endpoint require an API key that exists in the database. Get one from `docker compose logs nexus-init` on first start, or create one under Dashboard → Settings → API Keys.
+
 ## Next Steps
 
 1. Deploy a workload from the dashboard

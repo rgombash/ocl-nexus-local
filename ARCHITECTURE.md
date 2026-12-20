@@ -60,8 +60,8 @@ Claude → POST /api/mcp/v1
 
 ```
 Agent → /api/v1/workloads
-  → middleware.ts             validates nx_ token, injects x-user-id header
-  → route handler             thin adapter — auth + ownership check
+  → middleware.ts             local: rejects missing/malformed token, strips identity headers
+  → route handler             authenticateApiRequest(): SHA-256 lookup in api_keys, ownership check
   → src/lib/nexus/ops/        shared ops functions
   → K3s API :6443
 ```

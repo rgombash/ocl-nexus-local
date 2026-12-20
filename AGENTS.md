@@ -42,7 +42,8 @@ npm run test:ui         # UI lifecycle (deploy → poll → restart → delete)
 ### Auth & Authorization
 
 - `src/lib/auth/dev-user.ts` — `isLocalMode()`, `getDevUser()`
-- `src/middleware.ts` — Local bypass at top: redirects `/` and `/login` → `/dashboard`, skips all Supabase auth, accepts any well-formed `nx_` Bearer token for `/api/v1/*`
+- `src/middleware.ts` — Local bypass at top: redirects `/` and `/login` → `/dashboard`, skips all Supabase auth. For `/api/v1/*` it only rejects missing/malformed Bearer tokens and strips client-sent `x-user-id` / `x-api-key-id`
+- `src/lib/auth/m2m.ts` — `authenticateApiRequest()`: every `/api/v1/*` handler calls it; in local mode it validates the key against the database
 - `src/lib/auth/authorization.ts` — `isAuthorized()` always returns `true` in local mode (billing bypassed)
 - `src/lib/supabase-admin.ts` — Exports `localDb` (local PostgreSQL) instead of Supabase service client when `NEXUS_MODE=local`
 - `src/lib/supabase-server.ts` — `createSupabaseServerClient()` returns a **mock client** in local mode: `auth.getUser()` returns the dev user, `.from(table)` delegates to `localDb`. This means all UI route handlers that call `supabase.auth.getUser()` work transparently in local mode without any code changes — no explicit bypass needed.
@@ -96,7 +97,8 @@ npm run test:ui         # UI lifecycle (deploy → poll → restart → delete)
 | `src/lib/config/nexus.ts` | `INFRA_DOMAIN`, `getUserNamespace()` |
 | `src/lib/flags.ts` | `hasFlag()` — JSONB flag helper |
 | `src/lib/audit.ts` | `logAction()` — all state changes must be audited |
-| `src/middleware.ts` | Local bypass + M2M Bearer token validation |
+| `src/middleware.ts` | Local bypass + cloud M2M Bearer token validation |
+| `src/lib/auth/m2m.ts` | `authenticateApiRequest()` — auth for `/api/v1/*` handlers |
 | `src/app/api/mcp/v1/route.ts` | MCP endpoint — DO NOT TOUCH |
 | `src/app/api/v1/` | M2M REST API — DO NOT TOUCH |
 | `src/app/api/instances/` | UI API adapters (thin wrappers over ops/) |
@@ -270,7 +272,7 @@ Config set changes on running instances: PATCH `/api/instances/[id]/config-set` 
 
 ## Developer API (M2M)
 
-All `/api/v1/*` require `Authorization: Bearer nx_...`. Middleware validates and injects `x-user-id`.
+All `/api/v1/*` require `Authorization: Bearer nx_...` with a key that exists in `api_keys`. Every handler calls `authenticateApiRequest()` (`src/lib/auth/m2m.ts`). In cloud mode the middleware validates and injects `x-user-id`; in local mode the handler validates, because Next.js 14 middleware only runs on the Edge runtime. A new `/api/v1/*` route without this call is unauthenticated.
 
 **Deploy:** `POST /api/v1/workloads`
 ```json
