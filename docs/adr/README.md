@@ -19,6 +19,7 @@ Write an ADR only when the decision is hard to reverse or would surprise a newco
 | [0002](0002-validate-api-keys-in-route-handlers.md) | Validate API keys in route handlers, not middleware | Accepted |
 | [0003](0003-block-private-ranges-for-workloads.md) | Workloads can't reach private address ranges in local mode | Accepted |
 | [0004](0004-local-and-cloud-are-separate-paths.md) | Local and cloud are separate paths with one API contract | Accepted |
+| [0005](0005-optional-lan-access-to-workloads.md) | Optional LAN access to workloads, off by default | Proposed |
 
 ## Specs
 
