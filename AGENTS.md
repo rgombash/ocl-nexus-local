@@ -135,7 +135,7 @@ Every published port binds to `${NEXUS_BIND_ADDRESS:-127.0.0.1}`. Keep that pref
 | Service | Purpose |
 |---------|---------|
 | `nexus-app` | Next.js application |
-| `nexus-db` | PostgreSQL 16 |
+| `nexus-db` | PostgreSQL 16, on `nexus-db-network` (K3s is not attached) |
 | `nexus-k3s` | K3s single-node cluster + Traefik ingress |
 | `nexus-node-cleaner` | One-shot: deletes stale NotReady K3s nodes on every stack start |
 | `nexus-init` | One-shot: applies schema + migrations, generates default API key |
@@ -244,7 +244,7 @@ One namespace per user — all instances share it:
 
 Applied per user namespace on first deploy (replace-on-409):
 - Ingress: same-namespace pods + kube-system (Traefik)
-- Egress: same-namespace pods + DNS (kube-system:53) + public internet (excluding cluster CIDRs: `10.43.0.1/32`, `10.43.0.0/16`, `10.42.0.0/16`)
+- Egress: same-namespace pods + DNS (kube-system:53) + public internet (excluding cluster CIDRs: `10.43.0.1/32`, `10.43.0.0/16`, `10.42.0.0/16`; local mode also excludes all private, CGNAT and link-local ranges — excluding only cluster CIDRs does not block the API server, whose service IP is rewritten to the node IP first)
 
 Note: `V1NetworkPolicyIngressRule` uses `_from` in `@kubernetes/client-node` — it serializes to `from` correctly. Do not change to `from` in TypeScript.
 

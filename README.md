@@ -59,7 +59,7 @@ Copy the `nx_...` key — it is shown only once and is required for MCP and REST
 
 ## Network exposure
 
-All published ports (80, 443, 3000, 5432, 6443, 8082) listen on `127.0.0.1` only, so other machines can't reach the stack.
+All published ports (80, 443, 3000, 5432, 6443, and 8082 if you enable pgweb) listen on `127.0.0.1` only, so other machines can't reach the stack.
 
 > **Warning:** the dashboard and its internal API have no login in local mode, and Postgres and pgweb use a default password. Anyone who can reach these ports can run commands in your workloads, read and change the database, and use the Kubernetes API.
 
@@ -70,6 +70,21 @@ NEXUS_BIND_ADDRESS=0.0.0.0 docker compose up -d
 ```
 
 This applies to every published port. Use a specific interface address instead of `0.0.0.0` to limit it to one network. On Docker Engine older than 28.0, hosts on the same network segment may be able to reach ports published on `127.0.0.1`, so upgrade if yours is older.
+
+---
+
+### What workloads can reach
+
+Workloads can reach the public internet and other workloads. A NetworkPolicy blocks private address ranges, which covers the dashboard, the Kubernetes API, your host and your LAN, so a workload also can't call services you run locally. Postgres and pgweb are on a separate Docker network.
+
+### Upgrading an existing install
+
+```bash
+docker compose --profile pgweb down   # keeps your data (no -v)
+docker compose up -d --build
+```
+
+Without `--build` the old application image keeps running. The new NetworkPolicy is applied the next time you deploy a workload, so deploy one (any blueprint) after upgrading.
 
 ---
 
@@ -169,7 +184,7 @@ You should see 15 MCP tools listed (`nexus_deploy`, `nexus_list_workloads`, `nex
 | MCP API | http://localhost:3000/api/mcp/v1 | Claude Desktop / agent integration |
 | REST API | http://localhost:3000/api/v1/ | Machine-to-machine workload control |
 | K3s API | https://localhost:6443 | Kubernetes control plane |
-| pgweb | http://localhost:8082 | PostgreSQL web UI |
+| pgweb | http://localhost:8082 | PostgreSQL web UI (opt-in, no password) |
 | Workloads | http://inst-{id}.localhost | Deployed sandboxes |
 
 ---
@@ -266,7 +281,8 @@ kubectl get pods -A
 # psql CLI
 docker compose exec nexus-db psql -U nexus -d nexus
 
-# pgweb UI
+# pgweb UI (off by default, no password)
+docker compose --profile pgweb up -d
 open http://localhost:8082
 ```
 

@@ -126,7 +126,7 @@ Deployment, Service, Ingress, both PVCs — all via `safeDelete()` (404s silentl
 
 ## NetworkPolicy: nexus-isolation
 
-Applied per user namespace. Pods can reach the internet but not other users' pods or the K3s control plane.
+Applied per user namespace on each deploy. Pods can reach the internet but not other users' pods. In local mode they also can't reach private address ranges (dashboard, K3s node, host, LAN).
 
 ```
 Ingress allowed:
@@ -140,6 +140,7 @@ Egress allowed:
       10.43.0.1/32   K3s API server service IP
       10.43.0.0/16   K3s service CIDR
       10.42.0.0/16   K3s pod CIDR (other namespaces)
+      Local mode also: 10/8, 172.16/12, 192.168/16, 100.64/10, 169.254/16
 ```
 
 Note: `V1NetworkPolicyIngressRule` uses `_from` in `@kubernetes/client-node` — serializes to `from` correctly. Do not rename to `from` in TypeScript.

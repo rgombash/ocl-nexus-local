@@ -7,7 +7,7 @@ Run the entire OCL Nexus platform locally with a single command.
 ### 1. Prerequisites
 - Docker & Docker Compose installed
 - 8GB+ RAM available
-- Ports available: 3000 (app), 5432 (postgres), 6443 (k3s API), 80/443 (ingress), 8082 (pgweb)
+- Ports available: 3000 (app), 5432 (postgres), 6443 (k3s API), 80/443 (ingress), 8082 (pgweb, only if enabled)
 
 ### 2. Setup
 
