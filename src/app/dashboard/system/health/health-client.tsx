@@ -131,7 +131,7 @@ export default function HealthClient() {
           {/* Summary cards */}
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <SummaryCard label="K3s Deployments" value={result.k8sDeployments.length} />
-            <SummaryCard label="DB Instances" value={result.dbInstances.length} />
+            <SummaryCard label="Workloads in database" value={result.dbInstances.length} />
             <SummaryCard label="Zombies" value={zombies.length} variant={zombies.length > 0 ? "warning" : "ok"} />
             <SummaryCard label="Ghosts" value={ghosts.length} variant={ghosts.length > 0 ? "warning" : "ok"} />
           </div>
@@ -272,7 +272,7 @@ export default function HealthClient() {
               items={result.k8sDeployments.map((id) => `app-${id}`)}
             />
             <DetailList
-              title={`DB Instances (${result.dbInstances.length})`}
+              title={`Workloads in database (${result.dbInstances.length})`}
               items={result.dbInstances.map((i) => ({ label: i.subdomain, badge: i.status }))}
             />
           </div>
