@@ -8,6 +8,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
+    "test:auth": "ts-node tests/api/auth.test.ts",
     "test:api": "ts-node tests/api/lifecycle.test.ts",
     "test:python": "ts-node tests/api/python-service.test.ts",
     "test:discovery": "ts-node tests/api/discovery.test.ts",

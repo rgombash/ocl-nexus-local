@@ -29,6 +29,11 @@ All tests run against a live local stack (`docker compose up -d`). They need a r
 
 ## Tests
 
+### `npm run test:auth` — REST API authentication
+Checks that every method of every route under `src/app/api/v1/` rejects missing, malformed, unknown and spoofed credentials. Deploys nothing.
+
+---
+
 ### `npm run test:api` — M2M Lifecycle
 Full workload lifecycle over the REST API.
 
