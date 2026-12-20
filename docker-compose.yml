@@ -161,10 +161,10 @@ services:
         cp /shared/k3s/kubeconfig /tmp/kc &&
         sed -i "s|https://0.0.0.0:6443|https://nexus-k3s:6443|" /tmp/kc &&
         export KUBECONFIG=/tmp/kc &&
-        STALE=$$(k3s kubectl get nodes --no-headers | grep -v " Ready " | awk "{print \$$1}") &&
+        STALE=$$(kubectl get nodes --no-headers | grep -v " Ready " | awk "{print \$$1}") &&
         if [ -n "$$STALE" ]; then
           echo "[node-cleaner] Removing stale nodes: $$STALE" &&
-          echo "$$STALE" | xargs k3s kubectl delete node --ignore-not-found
+          echo "$$STALE" | xargs kubectl delete node --ignore-not-found
         else
           echo "[node-cleaner] No stale nodes found."
         fi
