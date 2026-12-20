@@ -34,7 +34,7 @@ Limits the docs must state:
 - **Needs wildcard DNS** for the LAN domain on your network.
 - **Existing workloads need a redeploy** to get the second host name.
 - **All or nothing** unless the open question on per-workload control is resolved.
-- Workload code can still use the dashboard-facing network only as before: the NetworkPolicy from [ADR 0003](0003-block-private-ranges-for-workloads.md) is unchanged.
+- The NetworkPolicy from [ADR 0003](0003-block-private-ranges-for-workloads.md) is unchanged: workloads still can't reach private address ranges.
 
 Open questions, to settle before this becomes Accepted:
 
