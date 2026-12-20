@@ -7,7 +7,7 @@ Run the entire OCL Nexus platform locally with a single command.
 ### 1. Prerequisites
 - Docker & Docker Compose installed
 - 8GB+ RAM available
-- Ports available: 3000 (app), 5432 (postgres), 6443 (k3s API), 80/443 (ingress)
+- Ports available: 3000 (app), 5432 (postgres), 6443 (k3s API), 80/443 (ingress), 8082 (pgweb)
 
 ### 2. Setup
 
@@ -127,7 +127,8 @@ If ports 3000, 5432, 80, or 443 are already in use, edit `docker-compose.yml` an
 
 ```yaml
 ports:
-  - "3001:3000"  # Change external port (3001) but keep internal (3000)
+  # Change the external port (3001), keep the internal one (3000) and the bind address
+  - "${NEXUS_BIND_ADDRESS:-127.0.0.1}:3001:3000"
 ```
 
 ### K3s Not Starting
@@ -232,7 +233,7 @@ docker run --rm -v nexus-db-data:/data -v $(pwd):/backup alpine tar czf /backup/
 - No session cookies or login flow
 - API keys still validated for MCP access
 
-**Do not expose port 3000 to the internet** — local mode has no authentication.
+All ports are published on `127.0.0.1` only. **Do not expose them to the internet or an untrusted network** — the dashboard has no login in local mode. `NEXUS_BIND_ADDRESS` changes the bind address; read [Network exposure](README.md#network-exposure) first.
 
 ## Next Steps
 

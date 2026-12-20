@@ -128,6 +128,8 @@ See `.env.local.example` for full list with comments.
 
 ## Docker Compose Services
 
+Every published port binds to `${NEXUS_BIND_ADDRESS:-127.0.0.1}`. Keep that prefix on any new port: the dashboard has no login in local mode.
+
 | Service | Purpose |
 |---------|---------|
 | `nexus-app` | Next.js application |

@@ -57,6 +57,22 @@ Copy the `nx_...` key — it is shown only once and is required for MCP and REST
 
 ---
 
+## Network exposure
+
+All published ports (80, 443, 3000, 5432, 6443, 8082) listen on `127.0.0.1` only, so other machines can't reach the stack.
+
+> **Warning:** the dashboard and its internal API have no login in local mode, and Postgres and pgweb use a default password. Anyone who can reach these ports can run commands in your workloads, read and change the database, and use the Kubernetes API.
+
+To expose the stack anyway, on a network where you trust every device, set `NEXUS_BIND_ADDRESS` in your shell or in a `.env` file next to `docker-compose.yml` (Docker Compose does not read `.env.local` for this):
+
+```bash
+NEXUS_BIND_ADDRESS=0.0.0.0 docker compose up -d
+```
+
+This applies to every published port. Use a specific interface address instead of `0.0.0.0` to limit it to one network. On Docker Engine older than 28.0, hosts on the same network segment may be able to reach ports published on `127.0.0.1`, so upgrade if yours is older.
+
+---
+
 ## Workload DNS
 
 Deployed workloads are served at `http://inst-{id}.{INFRA_DOMAIN}`. The default `INFRA_DOMAIN` is `localhost`.

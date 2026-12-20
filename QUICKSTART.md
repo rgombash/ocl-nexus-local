@@ -139,6 +139,8 @@ Visit: **http://localhost:3000/dashboard**
 
 You should see the Nexus dashboard — no login required in local mode!
 
+> Because there is no login, all ports are published on `127.0.0.1` only. Read [Network exposure](README.md#network-exposure) before changing that.
+
 ### 6. Configure Claude Desktop (Optional)
 
 To use MCP tools, edit your Claude Desktop config:
@@ -253,7 +255,8 @@ nano docker-compose.yml
 
 # Change port mappings (example for port 3000):
 ports:
-  - "3001:3000"  # Change 3000 to 3001 (or any available port)
+  # Change 3000 to 3001 (or any available port), keep the bind address
+  - "${NEXUS_BIND_ADDRESS:-127.0.0.1}:3001:3000"
 ```
 
 Then access dashboard at http://localhost:3001/dashboard

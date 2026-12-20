@@ -6,6 +6,12 @@
 #   2. Copy .env.local.example to .env.local and add encryption key
 #   3. docker compose up -d
 #   4. Visit http://localhost:3000/dashboard
+#
+# Network exposure:
+#   All ports are published on 127.0.0.1 only. The dashboard and its API have
+#   no login in local mode. Setting NEXUS_BIND_ADDRESS (e.g. 0.0.0.0) gives
+#   anyone who can reach that address a shell in your workloads, the database
+#   and the Kubernetes API. See "Network exposure" in README.md.
 # ═══════════════════════════════════════════════════════════════════════════
 
 services:
@@ -23,7 +29,7 @@ services:
       - ./schema-local.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
       - ./migrations:/docker-entrypoint-initdb.d/migrations:ro
     ports:
-      - "5432:5432"
+      - "${NEXUS_BIND_ADDRESS:-127.0.0.1}:5432:5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U nexus -d nexus"]
       interval: 10s
@@ -58,9 +64,9 @@ services:
       - nexus-k3s-data:/var/lib/rancher/k3s
       - shared-kubeconfig:/shared/k3s
     ports:
-      - "6443:6443"  # Kubernetes API
-      - "80:80"      # HTTP ingress (for *.localhost)
-      - "443:443"    # HTTPS ingress
+      - "${NEXUS_BIND_ADDRESS:-127.0.0.1}:6443:6443"  # Kubernetes API
+      - "${NEXUS_BIND_ADDRESS:-127.0.0.1}:80:80"      # HTTP ingress (for *.localhost)
+      - "${NEXUS_BIND_ADDRESS:-127.0.0.1}:443:443"    # HTTPS ingress
     tmpfs:
       - /run
       - /var/run
@@ -121,7 +127,7 @@ services:
     volumes:
       - shared-kubeconfig:/shared/k3s:ro
     ports:
-      - "3000:3000"
+      - "${NEXUS_BIND_ADDRESS:-127.0.0.1}:3000:3000"
     networks:
       - nexus-network
     healthcheck:
@@ -189,7 +195,7 @@ services:
     environment:
       DATABASE_URL: postgres://nexus:nexus@nexus-db:5432/nexus?sslmode=disable
     ports:
-      - "8082:8081"
+      - "${NEXUS_BIND_ADDRESS:-127.0.0.1}:8082:8081"
     networks:
       - nexus-network
     command: ["pgweb", "--bind=0.0.0.0", "--listen=8081", "--url=postgres://nexus:nexus@nexus-db:5432/nexus?sslmode=disable"]
