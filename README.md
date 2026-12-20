@@ -86,6 +86,8 @@ Without `--build` the old application image keeps running. The new NetworkPolicy
 
 ## Workload DNS
 
+Workload URLs use plain HTTP and have **no authentication**: whoever can reach port 80 can reach your services.
+
 Deployed workloads are served at `http://inst-{id}.{INFRA_DOMAIN}`. The default `INFRA_DOMAIN` is `localhost`.
 
 | Platform | `*.localhost` resolves? | What to do |
@@ -145,20 +147,20 @@ Edit your Claude Desktop config:
 ```json
 {
   "mcpServers": {
-    "nexus": {
-      "command": "curl",
+    "ocl-nexus-local": {
+      "command": "npx",
       "args": [
-        "-X", "POST",
+        "-y", "mcp-remote@0.18.1",
         "http://localhost:3000/api/mcp/v1",
-        "-H", "Content-Type: application/json",
-        "-H", "Accept: application/json, text/event-stream",
-        "-H", "Authorization: Bearer nx_YOUR_KEY_HERE",
-        "-d", "@-"
-      ]
+        "--header", "Authorization:${AUTH_HEADER}"
+      ],
+      "env": { "AUTH_HEADER": "Bearer nx_YOUR_KEY_HERE" }
     }
   }
 }
 ```
+
+Claude Desktop only starts local (stdio) servers from this file, so the example uses the third-party [`mcp-remote`](https://www.npmjs.com/package/mcp-remote) bridge. It needs Node.js, and it sees your API key.
 
 Replace `nx_YOUR_KEY_HERE` with the key from step 4 and restart Claude Desktop.
 
@@ -201,10 +203,10 @@ docker compose -f docker-compose.yml -f docker-compose.dev.yml up
 
 File changes in `src/` are reflected in the browser within ~1 second. No container restart needed.
 
-If you add or remove npm packages, rebuild the image to re-run `npm ci`:
+If you add or remove npm packages, rebuild the image to re-run `npm ci` (`-V` replaces the old `node_modules` volume):
 
 ```bash
-docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build nexus-app
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build -V nexus-app
 ```
 
 ---
@@ -230,6 +232,8 @@ INFRA_DOMAIN=localhost
 ### Run
 
 ```bash
+npm run test:browser    # Cross-site and DNS rebinding checks
+npm run test:auth       # REST API authentication
 npm run test:api        # M2M lifecycle: deploy → upload → execute → delete
 npm run test:python     # Flask service mode + public URL access
 npm run test:node       # Express service mode + public URL access
@@ -307,7 +311,7 @@ docker compose exec -T nexus-db psql -U nexus nexus < backup.sql
 Edit `docker-compose.yml` and change the host-side port:
 ```yaml
 ports:
-  - "3001:3000"   # dashboard now at http://localhost:3001/dashboard
+  - "${NEXUS_BIND_ADDRESS:-127.0.0.1}:3001:3000"   # keep the bind address; dashboard now on port 3001
 ```
 
 ### K3s won't start / keeps restarting
@@ -319,12 +323,9 @@ ports:
 
 Traefik may still be starting. Wait 30–60 seconds after K3s reports healthy, then retry. Traefik pulls its image (~130 MB) on first run.
 
-### No API key in logs
+### Lost your API key
 
-Re-run the init container:
-```bash
-docker compose run --rm nexus-init
-```
+A key is printed only once, when it is created. Make a new one under **Dashboard → API Keys** (http://localhost:3000/dashboard/settings/keys).
 
 ### Database connection error
 

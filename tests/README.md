@@ -62,7 +62,7 @@ Deploys a Python sandbox and activates a Flask service via the Nexus Entrypoint 
 **Covers:**
 - Service mode activation (`nexus-start.sh` detected by entrypoint, runs as PID 1)
 - Flask app on port 8000 responding to HTTP requests
-- Public URL access with Bearer token (bouncer auth)
+- Public URL access (no authentication in local mode)
 
 ---
 

@@ -5,7 +5,7 @@ This directory contains Dockerfiles for developer-ready sandbox environments use
 ## Images
 
 ### Python Sandbox (`python.Dockerfile`)
-**Registry:** `ghcr.io/rgombash/ocl-python-sandbox:latest`
+**Registry:** `ghcr.io/rgombash/nexus-python-sandbox:latest`
 
 **Features:**
 - Ubuntu 24.04 base
@@ -22,7 +22,7 @@ This directory contains Dockerfiles for developer-ready sandbox environments use
 - Agent-driven code execution via Developer API
 
 ### Node.js Sandbox (`nodejs.Dockerfile`)
-**Registry:** `ghcr.io/rgombash/ocl-nodejs-sandbox:latest`
+**Registry:** `ghcr.io/rgombash/nexus-nodejs-sandbox:latest`
 
 **Features:**
 - Ubuntu 24.04 base

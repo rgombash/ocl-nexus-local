@@ -21,7 +21,7 @@ OCL Nexus is an **agentic workload platform** that lets you deploy isolated cont
 
 ## Workload URL Access & DNS
 
-Deployed workloads are accessed at `http://inst-{id}.localhost` (or `http://inst-{id}.localtest.me` — see below). Traefik runs inside K3s and routes these hostnames to the correct pod.
+Deployed workloads are accessed over plain HTTP, with **no authentication**, at `http://inst-{id}.localhost` (or `http://inst-{id}.localtest.me` — see below). Traefik runs inside K3s and routes these hostnames to the correct pod.
 
 ### DNS resolution by platform
 
@@ -152,20 +152,20 @@ notepad %APPDATA%\Claude\claude_desktop_config.json
 ```json
 {
   "mcpServers": {
-    "nexus": {
-      "command": "curl",
+    "ocl-nexus-local": {
+      "command": "npx",
       "args": [
-        "-X", "POST",
+        "-y", "mcp-remote@0.18.1",
         "http://localhost:3000/api/mcp/v1",
-        "-H", "Content-Type: application/json",
-        "-H", "Accept: application/json, text/event-stream",
-        "-H", "Authorization: Bearer nx_YOUR_KEY_HERE",
-        "-d", "@-"
-      ]
+        "--header", "Authorization:${AUTH_HEADER}"
+      ],
+      "env": { "AUTH_HEADER": "Bearer nx_YOUR_KEY_HERE" }
     }
   }
 }
 ```
+
+Claude Desktop only starts local (stdio) servers from this file, so the example uses the third-party [`mcp-remote`](https://www.npmjs.com/package/mcp-remote) bridge. It needs Node.js, and it sees your API key.
 
 **Replace `nx_YOUR_KEY_HERE`** with the API key from step 4.
 
@@ -193,11 +193,10 @@ curl -X POST http://localhost:3000/api/mcp/v1 \
 ### Deploy Your First Workload
 
 1. Go to http://localhost:3000/dashboard
-2. Click **"Deploy New Workload"**
-3. Choose **"Python Sandbox"** or **"Node.js Sandbox"**
-4. Click **"Deploy"**
-5. Wait ~15 seconds for the workload to start
-6. Access it at `http://inst-{id}.localhost` (Linux/WSL2) or `http://inst-{id}.localtest.me` (macOS/Windows — see DNS section above)
+2. Find **"Python Sandbox"** or **"Node.js Sandbox"** in the workload gallery
+3. Click **"Deploy"** and confirm
+4. Wait for the workload to start (the first one takes longer while the image downloads)
+5. A sandbox serves nothing until you give it a `nexus-start.sh` (see [SKILLS.md](SKILLS.md)); then it answers at `http://inst-{id}.localhost` (Linux/WSL2) or `http://inst-{id}.localtest.me` (macOS/Windows — see DNS section above)
 
 ### Use MCP Tools in Claude
 
@@ -268,14 +267,9 @@ docker compose down
 docker compose up -d --force-recreate nexus-k3s
 ```
 
-### "No API Key Found"
+### Lost Your API Key
 
-**If init script didn't create key:**
-```bash
-docker compose run --rm nexus-init
-```
-
-This will generate a new key and print it.
+A key is printed only once, when it is created. Make a new one under **Dashboard → API Keys** (http://localhost:3000/dashboard/settings/keys).
 
 ### App Shows "Database Connection Error"
 
@@ -330,7 +324,7 @@ docker compose exec nexus-k3s cat /shared/k3s/kubeconfig > kubeconfig.local
 export KUBECONFIG=./kubeconfig.local
 kubectl get nodes
 kubectl get pods -A
-kubectl get ingressroutes -A
+kubectl get ingress -A
 ```
 
 ### View Database
@@ -384,7 +378,6 @@ docker compose exec -T nexus-db psql -U nexus nexus < backup.sql
 ## Getting Help
 
 - **Full Docker guide:** See `DOCKER.md`
-- **Phase documentation:** See `documentation/NEXUS_LOCAL_PHASE*.md`
 - **Logs:** `docker compose logs -f`
 - **Status:** `docker compose ps`
 
@@ -393,7 +386,7 @@ docker compose exec -T nexus-db psql -U nexus nexus < backup.sql
 Unlike traditional PaaS solutions:
 - ✅ **100% local** — no cloud account required
 - ✅ **MCP native** — built for AI agent workflows
-- ✅ **Kubernetes-powered** — production-grade isolation
+- ✅ **Kubernetes-powered** — each workload is a container with its own network policy ([limits](SECURITY.md#security-model-and-known-limitations))
 - ✅ **Zero config** — works out of the box
 - ✅ **Open source** — inspect, modify, contribute
 

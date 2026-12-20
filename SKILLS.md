@@ -6,20 +6,30 @@
 ## MCP Configuration
 
 ### Claude Desktop
+
+Claude Desktop only starts local (stdio) servers from its config file, so this uses the
+third-party `mcp-remote` bridge (needs Node.js; it sees your API key).
+
 ```json
 {
   "mcpServers": {
     "ocl-nexus-local": {
-      "url": "http://localhost:3000/api/mcp/v1",
-      "headers": {
-        "Authorization": "Bearer YOUR_API_KEY"
-      }
+      "command": "npx",
+      "args": [
+        "-y", "mcp-remote@0.18.1",
+        "http://localhost:3000/api/mcp/v1",
+        "--header", "Authorization:${AUTH_HEADER}"
+      ],
+      "env": { "AUTH_HEADER": "Bearer YOUR_API_KEY" }
     }
   }
 }
 ```
 
 ### Claude Code
+
+In `.mcp.json` in your project root (don't commit your key):
+
 ```json
 {
   "mcpServers": {
@@ -66,6 +76,7 @@ Get your API key from **Dashboard → API Keys**.
 | Resource URI | Content |
 |---|---|
 | `nexus://skills` | This playbook (machine-readable) |
+| `nexus://wallet/balance` | Account status and instance limit |
 
 ---
 
@@ -148,6 +159,8 @@ container port (8000 / 3000). The Service translates `:80 → container port` in
 
 ## Local Mode Notes
 - **No billing** — workloads run on your machine, no credits consumed
+- Workload URLs have **no authentication**
+- The default user has no instance limit
 - `publicUrl` uses HTTP, not HTTPS: `http://inst-{id}.localhost`
 - DNS for `*.localhost` works natively on Linux (systemd-resolved ≥247) and WSL2.
   On macOS, use `INFRA_DOMAIN=localtest.me` or install dnsmasq. See README.

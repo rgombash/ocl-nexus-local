@@ -23,6 +23,11 @@ Concise technical reference for contributors. For conventions, pitfalls, and env
 │  nexus-node-cleaner    One-shot: delete stale K3s nodes     │
 │  nexus-init            One-shot: schema + API key seed      │
 │                                                             │
+│  pgweb      :8082  ─── opt-in (--profile pgweb)             │
+│                                                             │
+│  Ports bind to 127.0.0.1. Postgres and pgweb are on a       │
+│  separate network that K3s is not attached to.              │
+│                                                             │
 │  shared volume: /shared/k3s/kubeconfig                      │
 │    nexus-k3s writes → nexus-app reads via KUBECONFIG_PATH   │
 └─────────────────────────────────────────────────────────────┘

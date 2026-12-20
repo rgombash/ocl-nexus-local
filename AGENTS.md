@@ -14,7 +14,7 @@ This is a fork of the OCL Nexus cloud SaaS, cleaned up for local use. **All bill
 - **Database:** Local PostgreSQL via `postgres` npm package (Supabase-compatible API via `src/lib/db/local-client.ts`)
 - **Infrastructure:** K3s (single-node, built into Docker Compose), Traefik ingress (K3s built-in)
 - **Auth:** None — all requests auto-authenticated as `LOCAL_DEV_USER_ID`
-- **Runtime:** Node.js throughout (no Edge runtime — postgres package requires Node)
+- **Runtime:** route handlers and server components run on Node.js; `src/middleware.ts` runs on the Edge runtime, so it can't query Postgres
 
 ## Build & Run
 
@@ -30,6 +30,8 @@ docker compose -f docker-compose.yml -f docker-compose.dev.yml up
 npm install && npm run dev
 
 # Tests
+npm run test:browser    # Host/Origin checks
+npm run test:auth       # REST API authentication
 npm run test:api        # M2M lifecycle
 npm run test:python     # Flask service
 npm run test:node       # Express service
@@ -301,9 +303,9 @@ Response:
 
 **Blueprints:** `GET /api/v1/blueprints`
 
-**List:** `GET /api/v1/workloads` — returns `{ workloads: [...], count, limit, slotsRemaining }`
+**List:** `GET /api/v1/workloads` — returns `{ ok, workloads: [...], count }` (the MCP tool `nexus_list_workloads` also returns `limit` and `slotsRemaining`)
 
-**Instance limit:** 5 concurrent by default (`users.max_instances`). `InstanceLimitError` → HTTP 429 `{ error: "instance_limit_reached", current, limit }`.
+**Instance limit:** none for the default local user (`is_vip`). Without that flag, `users.max_instances` applies (default 5) and `InstanceLimitError` → HTTP 429 `{ error: "instance_limit_reached", current, limit }`.
 
 ## Service Mode (Nexus Entrypoint)
 
@@ -396,7 +398,7 @@ Health reconciliation: compares `app-{shortId}` Deployments in `u-00000000` agai
 - **`publicUrl` is server-computed** — `dashboard/page.tsx` computes it from `INFRA_DOMAIN` + `isLocalMode()` and passes as prop to `InstanceCardClient`. Client never derives URL itself
 - **Don't delete user namespaces** — they persist across instance deletions. Delete only instance-specific resources (`app-*`, `svc-*`, `ingress-*`, `pvc-*`)
 - **`ops/redeploy.ts` does not exist** — `api/instances/[id]/redeploy/route.ts` is openclaw-specific and intentionally outside the shared ops library. Edit it directly
-- **MCP route is NOT under `/api/v1/`** — Middleware does NOT auto-validate Bearer tokens for `/api/mcp/v1`. Route calls `validateApiKey()` explicitly. Never move it to `/api/v1/mcp` without adding middleware coverage
+- **MCP route is NOT under `/api/v1/`** — Middleware does NOT auto-validate Bearer tokens for `/api/mcp/v1`. Route calls `validateApiKey()` explicitly. If you move it under `/api/v1/`, it still has to authenticate in the handler
 - **K8s patch requires `promiseMiddleware`** — Never `kc.makeApiClient(k8s.AppsV1Api)` for PATCH. Use `new k8s.AppsV1Api(k8s.createConfiguration(...))` with `promiseMiddleware` setting `Content-Type: application/strategic-merge-patch+json`. Never pass `_options` to patch methods
 - **`BLUEPRINTS` is a Record, not an array** — Iterate with `Object.values(BLUEPRINTS)`. Calling `.map()` on it directly fails at runtime
 - **Files API path deduplication** — `resolvePath()` in `ops/files.ts` strips `codeMountPath` prefix if caller passes absolute path (e.g. `/app/file.txt`). Without this, path doubles to `/app/app/file.txt`. Do not revert

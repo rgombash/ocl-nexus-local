@@ -16,7 +16,7 @@ grep -qs '^ENCRYPTION_KEY=' .env || python3 -c "import secrets; print('ENCRYPTIO
 docker compose -f docker-compose.yml -f docker-compose.dev.yml up
 ```
 
-The `docker-compose.dev.yml` overlay mounts the source tree live and runs `npm run dev` inside the container. Changes to `src/` reload instantly; changes to `package.json` require a container restart.
+The `docker-compose.dev.yml` overlay mounts the source tree live and runs `npm run dev` inside the container. Changes to `src/` reload instantly; after changes to `package.json`, restart with `up --build -V`.
 
 See [QUICKSTART.md](QUICKSTART.md) for DNS setup and the first-run API key.
 

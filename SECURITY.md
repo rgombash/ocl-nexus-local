@@ -53,6 +53,10 @@ OCL Nexus Local is meant for one person on their own machine. It has not had an 
 - Without your own `ENCRYPTION_KEY`, a key that is public in this repository is used.
 - Variables synced to the cluster are stored as ordinary Kubernetes Secrets, which K3s does not encrypt by default.
 
+**Dependencies**
+
+- The app uses Next.js 14, which has open security advisories that are only fixed in later major versions. `npm audit` lists them. The image optimizer is turned off.
+
 ## Supported Versions
 
 Security fixes are applied to the latest release on `main` only.

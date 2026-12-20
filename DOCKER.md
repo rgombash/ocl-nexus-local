@@ -51,20 +51,20 @@ Edit `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) o
 ```json
 {
   "mcpServers": {
-    "nexus": {
-      "command": "curl",
+    "ocl-nexus-local": {
+      "command": "npx",
       "args": [
-        "-X", "POST",
+        "-y", "mcp-remote@0.18.1",
         "http://localhost:3000/api/mcp/v1",
-        "-H", "Content-Type: application/json",
-        "-H", "Accept: application/json, text/event-stream",
-        "-H", "Authorization: Bearer nx_YOUR_KEY_HERE",
-        "-d", "@-"
-      ]
+        "--header", "Authorization:${AUTH_HEADER}"
+      ],
+      "env": { "AUTH_HEADER": "Bearer nx_YOUR_KEY_HERE" }
     }
   }
 }
 ```
+
+Claude Desktop only starts local (stdio) servers from this file, so the example uses the third-party [`mcp-remote`](https://www.npmjs.com/package/mcp-remote) bridge. It needs Node.js, and it sees your API key.
 
 Replace `nx_YOUR_KEY_HERE` with the API key from step 4.
 
@@ -76,6 +76,8 @@ Replace `nx_YOUR_KEY_HERE` with the API key from step 4.
 | `nexus-db` | 5432 | PostgreSQL 16 |
 | `nexus-k3s` | 6443, 80, 443 | K3s cluster + Traefik ingress |
 | `nexus-init` | - | One-time initialization (exits after completion) |
+| `nexus-node-cleaner` | - | One-shot removal of stale K3s nodes |
+| `pgweb` | 8082 | Database web UI, no password (off unless `--profile pgweb`) |
 
 ## Management
 
@@ -169,12 +171,9 @@ docker compose up -d
 To run with hot reload (for development):
 
 ```bash
-# Use native npm dev instead of Docker
-npm install
-npm run dev
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up
+# after changing npm packages: add --build -V
 ```
-
-The Docker setup is optimized for production-like testing, not active development.
 
 ## Architecture
 
@@ -214,9 +213,9 @@ Data persists in Docker volumes:
 - `nexus-k3s-data`: Kubernetes cluster state
 - `shared-kubeconfig`: K3s kubeconfig (shared with app)
 
-To backup:
+To back up the database:
 ```bash
-docker run --rm -v nexus-db-data:/data -v $(pwd):/backup alpine tar czf /backup/nexus-db-backup.tar.gz -C /data .
+docker compose exec nexus-db pg_dump -U nexus nexus > backup.sql
 ```
 
 ## Security Notes
