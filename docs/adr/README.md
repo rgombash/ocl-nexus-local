@@ -9,6 +9,8 @@ An ADR is a short note that records a decision that is hard to reverse, and why 
 3. **Record.** Merge it. Status is `Accepted`.
 4. **Change your mind.** Add a new ADR and set the old one to `Superseded by NNNN`. Don't rewrite history in the old one.
 
+For how this fits with issues and pull requests, see the [feature flow](../../CONTRIBUTING.md#feature-flow).
+
 Write an ADR only when the decision is hard to reverse or would surprise a newcomer. Small choices belong in the PR description.
 
 ## Index

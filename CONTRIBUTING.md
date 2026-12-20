@@ -44,6 +44,17 @@ If you contribute a meaningful change, please update `AGENTS.md` accordingly (ne
 
 Bug fixes and small improvements need no ceremony: open a PR. For anything that is hard to reverse (architecture, the security model, the REST or MCP interface), open a [Proposal issue](../../issues/new?template=proposal.yml) first. Once the discussion settles, the decision is recorded as an ADR in [docs/adr/](docs/adr/README.md), through a PR you can review. Read the existing ADRs before proposing a change to something they cover. The pull request template asks whether your change touches the interface or the security model. The labels we use are listed in [.github/labels.yml](.github/labels.yml).
 
+### Feature flow
+
+1. Open an issue that says what you want and why.
+2. If it is small and clear, open a PR that says `Fixes #N`. No ADR is needed.
+3. If it changes the security model, an interface or the architecture, label the issue `proposal` and let the discussion settle first.
+4. A PR then adds an ADR with status `Proposed`. When the decision is made, its status becomes `Accepted`.
+5. Implementation PRs link the issue and the ADR. A change to the REST or MCP interface also updates `docs/spec/`.
+6. Closing the issue ends the feature. The ADR stays, and only a later ADR that supersedes it changes its status.
+
+The issue holds the discussion and the ADR holds the decision. Don't copy the reasoning into both.
+
 ## Pull Request Process
 
 1. Fork the repository and create a feature branch from `main`
