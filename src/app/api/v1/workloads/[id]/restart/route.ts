@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase-admin";
+import { authenticateApiRequest } from "@/lib/auth/m2m";
 import { restartWorkload } from "@/lib/nexus/ops/restart";
 import { toResponse } from "@/lib/nexus/errors";
 
 // ---------------------------------------------------------------------------
 // POST /api/v1/workloads/[id]/restart — thin adapter (M2M API key auth)
-// Auth: Bearer token validated by middleware → x-user-id + x-api-key-id headers
+// Auth: Bearer key checked by authenticateApiRequest()
 // No admin bypass — strict ownership enforced.
 // ---------------------------------------------------------------------------
 
@@ -15,9 +16,10 @@ export async function POST(
 ) {
   const { id } = await params;
 
-  // ── Auth from middleware headers ──────────────────────────────────────────
-  const userId = request.headers.get("x-user-id");
-  const apiKeyId = request.headers.get("x-api-key-id");
+  // ── Auth ──────────────────────────────────────────────────────────────────
+  const auth = await authenticateApiRequest(request);
+  if ("error" in auth) return NextResponse.json({ error: auth.error }, { status: auth.status });
+  const { userId, apiKeyId } = auth;
   if (!userId || !apiKeyId) {
     return NextResponse.json({ error: "Missing authentication context" }, { status: 401 });
   }

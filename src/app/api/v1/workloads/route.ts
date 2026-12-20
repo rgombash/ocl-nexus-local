@@ -6,6 +6,7 @@
  */
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase-admin";
+import { authenticateApiRequest } from "@/lib/auth/m2m";
 import { hasFlag } from "@/lib/flags";
 import { logAction } from "@/lib/audit";
 import { deployWorkload } from "@/lib/nexus/ops/deploy";
@@ -17,9 +18,10 @@ import { isAuthorized, getAuthorizationError } from "@/lib/auth/authorization";
 // POST /api/v1/workloads
 // ---------------------------------------------------------------------------
 export async function POST(req: NextRequest) {
-  // ── Auth (injected by middleware) ─────────────────────────────────────────
-  const userId = req.headers.get("x-user-id");
-  const apiKeyId = req.headers.get("x-api-key-id");
+  // ── Auth ─────────────────────────────────────────────────────────────────
+  const auth = await authenticateApiRequest(req);
+  if ("error" in auth) return NextResponse.json({ error: auth.error }, { status: auth.status });
+  const { userId, apiKeyId } = auth;
   if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   // ── Parse body ────────────────────────────────────────────────────────────
@@ -112,8 +114,9 @@ export async function POST(req: NextRequest) {
 // GET /api/v1/workloads — List workloads
 // ---------------------------------------------------------------------------
 export async function GET(req: NextRequest) {
-  const userId = req.headers.get("x-user-id");
-  const apiKeyId = req.headers.get("x-api-key-id");
+  const auth = await authenticateApiRequest(req);
+  if ("error" in auth) return NextResponse.json({ error: auth.error }, { status: auth.status });
+  const { userId, apiKeyId } = auth;
   if (!userId || !apiKeyId) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }

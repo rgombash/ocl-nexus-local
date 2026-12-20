@@ -1,9 +1,10 @@
 /**
  * DELETE /api/v1/workloads/[id] — thin adapter (M2M API key auth)
- * Auth: Bearer token validated by middleware → x-user-id + x-api-key-id headers
+ * Auth: Bearer key checked by authenticateApiRequest()
  */
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase-admin";
+import { authenticateApiRequest } from "@/lib/auth/m2m";
 import { deleteWorkload } from "@/lib/nexus/ops/delete";
 import { toResponse } from "@/lib/nexus/errors";
 
@@ -17,9 +18,10 @@ export async function DELETE(
 ) {
   const { id } = await params;
 
-  // ── Auth from middleware headers ──────────────────────────────────────────
-  const userId = req.headers.get("x-user-id");
-  const apiKeyId = req.headers.get("x-api-key-id");
+  // ── Auth ──────────────────────────────────────────────────────────────────
+  const auth = await authenticateApiRequest(req);
+  if ("error" in auth) return NextResponse.json({ error: auth.error }, { status: auth.status });
+  const { userId, apiKeyId } = auth;
   if (!userId) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }

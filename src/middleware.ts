@@ -7,10 +7,6 @@ import { INFRA_DOMAIN, MARKETING_DOMAIN } from "@/lib/config/nexus";
 import { validateApiKey } from "@/lib/auth/api-auth";
 import { isLocalMode } from "@/lib/auth/dev-user";
 
-// Local mode requires Node.js runtime for postgres package (used by validateApiKey)
-// Cloud mode uses Edge runtime for performance
-export const runtime = process.env.NEXUS_MODE === "local" ? "nodejs" : "edge";
-
 export async function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
 
@@ -27,10 +23,9 @@ export async function middleware(request: NextRequest) {
       return NextResponse.next();
     }
 
-    // For /api/v1/* routes in local mode:
-    // In local mode, we can't use postgres package in Edge runtime middleware
-    // So we bypass database validation and accept any well-formed Bearer token
-    // Tests can use any nx_ token and it will map to the dev user
+    // /api/v1/*: middleware runs on the Edge runtime, which can't reach Postgres,
+    // so the key is checked in each route handler (src/lib/auth/m2m.ts).
+    // Here we only reject obviously bad requests and drop client-sent identity.
     if (pathname.startsWith("/api/v1/")) {
       const authHeader = request.headers.get("authorization");
 
@@ -44,8 +39,6 @@ export async function middleware(request: NextRequest) {
 
       const token = authHeader.substring(7);
 
-      // In local mode: accept any token that starts with nx_ (format check only)
-      // This allows tests to work without database queries in Edge runtime
       if (!token.startsWith("nx_") || token.length !== 35) {
         return NextResponse.json(
           { error: "Invalid API key format" },
@@ -53,11 +46,9 @@ export async function middleware(request: NextRequest) {
         );
       }
 
-      // Map to dev user (local mode always uses the same user)
-      const devUserId = process.env.LOCAL_DEV_USER_ID || "00000000-0000-0000-0000-000000000000";
       const requestHeaders = new Headers(request.headers);
-      requestHeaders.set("x-user-id", devUserId);
-      requestHeaders.set("x-api-key-id", "00000000-0000-0000-0000-000000000001"); // Dummy UUID for local mode
+      requestHeaders.delete("x-user-id");
+      requestHeaders.delete("x-api-key-id");
 
       return NextResponse.next({
         request: {

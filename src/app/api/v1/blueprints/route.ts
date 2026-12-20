@@ -10,13 +10,14 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase-admin";
+import { authenticateApiRequest } from "@/lib/auth/m2m";
 import { logAction } from "@/lib/audit";
 import { BLUEPRINTS } from "@/lib/nexus/blueprints";
 
 // ---------------------------------------------------------------------------
 // GET /api/v1/blueprints
 //
-// 1. Verify API key auth (middleware sets x-user-id header)
+// 1. Verify API key auth (authenticateApiRequest)
 // 2. Update last_used_at timestamp for API key
 // 3. Return complete blueprint registry
 // 4. Log BLUEPRINT_LIST_M2M audit action
@@ -24,8 +25,9 @@ import { BLUEPRINTS } from "@/lib/nexus/blueprints";
 
 export async function GET(req: NextRequest) {
   // ── 1. Auth check ────────────────────────────────────────────────────────
-  const userId = req.headers.get("x-user-id");
-  const apiKeyId = req.headers.get("x-api-key-id");
+  const auth = await authenticateApiRequest(req);
+  if ("error" in auth) return NextResponse.json({ error: auth.error }, { status: auth.status });
+  const { userId, apiKeyId } = auth;
 
   if (!userId || !apiKeyId) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

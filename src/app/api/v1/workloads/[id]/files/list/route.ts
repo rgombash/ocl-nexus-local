@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase-admin";
+import { authenticateApiRequest } from "@/lib/auth/m2m";
 import { listFiles } from "@/lib/nexus/ops/files";
 import { toResponse } from "@/lib/nexus/errors";
 
@@ -12,8 +13,9 @@ import { toResponse } from "@/lib/nexus/errors";
 
 // ── Shared: auth + ownership check ──────────────────────────────────────────
 async function resolveInstance(req: NextRequest, id: string) {
-  const userId = req.headers.get("x-user-id");
-  const apiKeyId = req.headers.get("x-api-key-id");
+  const auth = await authenticateApiRequest(req);
+  if ("error" in auth) return auth;
+  const { userId, apiKeyId } = auth;
   if (!userId || !apiKeyId) return { error: "Missing authentication context", status: 401 } as const;
 
   const { data: profile } = await supabaseAdmin
