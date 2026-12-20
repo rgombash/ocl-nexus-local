@@ -42,7 +42,7 @@ If you contribute a meaningful change, please update `AGENTS.md` accordingly (ne
 
 ## How We Decide
 
-Bug fixes and small improvements need no ceremony: open a PR. For anything that is hard to reverse (architecture, the security model, the REST or MCP interface), open a [Proposal issue](../../issues/new?template=proposal.yml) first. Once the discussion settles, the decision is recorded as an ADR in [docs/adr/](docs/adr/README.md), through a PR you can review. Read the existing ADRs before proposing a change to something they cover.
+Bug fixes and small improvements need no ceremony: open a PR. For anything that is hard to reverse (architecture, the security model, the REST or MCP interface), open a [Proposal issue](../../issues/new?template=proposal.yml) first. Once the discussion settles, the decision is recorded as an ADR in [docs/adr/](docs/adr/README.md), through a PR you can review. Read the existing ADRs before proposing a change to something they cover. The pull request template asks whether your change touches the interface or the security model. The labels we use are listed in [.github/labels.yml](.github/labels.yml).
 
 ## Pull Request Process
 

@@ -1,0 +1,27 @@
+# Labels this project uses. GitHub doesn't apply this file by itself: create the
+# labels in the repository settings, or sync them with a label-sync action or
+# `gh label create` using these names, colours and descriptions.
+- name: proposal
+  color: "5319e7"
+  description: Needs a decision before work starts. Ends in an ADR (docs/adr/)
+- name: security
+  color: "b60205"
+  description: Changes or reports on the security model. Vulnerabilities go to SECURITY.md, not here
+- name: api-contract
+  color: "d93f0b"
+  description: Changes the REST or MCP interface. Update docs/spec/ and keep local and cloud alike
+- name: adr
+  color: "0e8a16"
+  description: Adds or changes an architecture decision record
+- name: bug
+  color: "d73a4a"
+  description: Something isn't working
+- name: enhancement
+  color: "a2eeef"
+  description: New feature or improvement
+- name: documentation
+  color: "0075ca"
+  description: Docs only
+- name: good first issue
+  color: "7057ff"
+  description: Small and clear, suitable for a first contribution
