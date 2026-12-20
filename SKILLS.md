@@ -59,7 +59,7 @@ Get your API key from **Dashboard → API Keys**.
 | `nexus_get_logs` | Fetch container stdout/stderr |
 | `nexus_restart` | Reboot the pod (activates nexus-start.sh) |
 | `nexus_terminate` | Permanently destroy a workload |
-| `nexus_fetch` | Make an authenticated HTTP request to a deployed service |
+| `nexus_fetch` | Make an HTTP request to a deployed service |
 
 ## Available Resources
 

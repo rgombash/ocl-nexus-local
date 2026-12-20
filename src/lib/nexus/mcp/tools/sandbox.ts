@@ -5,7 +5,9 @@ import { executeShellCommand } from "@/lib/nexus/ops/execute";
 import { writeFile, writeFiles, readFile, listFiles, deleteFile } from "@/lib/nexus/ops/files";
 import { getLogs } from "@/lib/nexus/ops/logs";
 import { INFRA_DOMAIN } from "@/lib/config/nexus";
+import { isLocalMode } from "@/lib/auth/dev-user";
 import { ok, err, resolveInstance, type McpCtx } from "../helpers";
+import { fetchViaLocalIngress } from "../local-fetch";
 
 export function registerSandboxTools(server: McpServer, ctx: McpCtx) {
   const { userId, keyId, audit } = ctx;
@@ -337,10 +339,12 @@ export function registerSandboxTools(server: McpServer, ctx: McpCtx) {
     "nexus_fetch",
     {
       description:
-        "Make an authenticated HTTP request to a deployed service via its PUBLIC HTTPS URL and return the response. " +
+        "Make an HTTP request to a deployed service via its PUBLIC URL and return the response. " +
         "Use this to health-check your service, verify API responses, or inspect what the app returns. " +
-        "The caller's API key is forwarded as a Bearer token to the subdomain — " +
-        "only instances you own are accessible. " +
+        "Only instances you own are accessible. " +
+        (isLocalMode()
+          ? "No API key is sent to the service. Redirects are not followed: see 'location' in the result. "
+          : "The caller's API key is forwarded as a Bearer token to the subdomain. ") +
         "The tool always succeeds; check statusCode in the result to detect app-level errors. " +
         "Response body is capped at 512 KB. " +
         "IMPORTANT: nexus_fetch always goes through the public URL (e.g. http://inst-{id}.localhost) — " +
@@ -374,19 +378,26 @@ export function registerSandboxTools(server: McpServer, ctx: McpCtx) {
       try {
         const instance = await resolveInstance(instance_id, userId);
 
-        const targetUrl = `https://${instance.subdomain}.${INFRA_DOMAIN}${path}`;
+        const local = isLocalMode();
+        const publicHost = `${instance.subdomain}.${INFRA_DOMAIN}`;
+        const targetUrl = `${local ? "http" : "https"}://${publicHost}${path}`;
+        const contentTypeHeader = content_type ?? "application/json";
 
-        const reqHeaders: Record<string, string> = {
-          Authorization: `Bearer ${ctx.apiKey}`,
-          "Content-Type": content_type ?? "application/json",
-        };
-
-        const upstream = await fetch(targetUrl, {
-          method: method ?? "GET",
-          headers: reqHeaders,
-          ...(body !== undefined ? { body } : {}),
-          signal: AbortSignal.timeout(30_000),
-        });
+        const upstream = local
+          ? await fetchViaLocalIngress(publicHost, path, {
+              method: method ?? "GET",
+              contentType: contentTypeHeader,
+              body,
+            })
+          : await fetch(targetUrl, {
+              method: method ?? "GET",
+              headers: {
+                Authorization: `Bearer ${ctx.apiKey}`,
+                "Content-Type": contentTypeHeader,
+              },
+              ...(body !== undefined ? { body } : {}),
+              signal: AbortSignal.timeout(30_000),
+            });
 
         const rawBody = await upstream.text();
         const truncated = rawBody.length > 512 * 1024;
@@ -410,6 +421,7 @@ export function registerSandboxTools(server: McpServer, ctx: McpCtx) {
               body: responseBody,
               truncated,
               url: targetUrl,
+              ...(upstream.headers.get("location") ? { location: upstream.headers.get("location") } : {}),
             },
             null,
             2

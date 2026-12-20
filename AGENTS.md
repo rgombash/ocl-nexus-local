@@ -380,7 +380,8 @@ Health reconciliation: compares `app-{shortId}` Deployments in `u-00000000` agai
 - **`nexus_wait_for_ready` over polling `nexus_status`** — blocks server-side, saves LLM turns
 - **SKILLS.md ≠ `nexus://skills`** — `SKILLS.md` is human-readable; MCP resource uses `SKILLS_CONTENT` from `skills.ts` (inlined string, serverless-safe)
 - **`nexus_fetch` target is DB-derived, not user input** — host = `{instance.subdomain}.{INFRA_DOMAIN}`, only path is user-supplied (prevents SSRF)
-- **`McpCtx.apiKey` holds raw Bearer token** — used only by `nexus_fetch` to forward to bouncer. Never log it
+- **`McpCtx.apiKey` holds raw Bearer token** — used only by `nexus_fetch` to forward to bouncer (cloud mode). Never log it, and never send it to a workload in local mode
+- **`nexus_fetch` in local mode** goes through `mcp/local-fetch.ts`: plain HTTP to the K3s node with the public name as `Host`. `*.localhost` inside the app container is the app itself
 
 ## Common Pitfalls
 

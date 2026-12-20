@@ -34,7 +34,7 @@ RAM only. MCP server key: \`ocl-nexus-local\`. API endpoint: \`http://localhost:
 - \`nexus_delete_file\`      — delete a file from /app
 - \`nexus_execute_command\`  — run a shell command inside the pod
 - \`nexus_get_logs\`         — get container logs (includes init container logs on failure)
-- \`nexus_fetch\`            — make an authenticated HTTP request to your deployed service
+- \`nexus_fetch\`            — make an HTTP request to your deployed service
 
 ### Resources
 - \`nexus://wallet/balance\` — API key status and instance capacity
@@ -136,7 +136,7 @@ This is a single tool call regardless of how long the pod takes to start.
 
 ## nexus_fetch — Verify Your Service
 
-After activating Service Mode, use \`nexus_fetch\` to make authenticated HTTP requests to the
+After activating Service Mode, use \`nexus_fetch\` to make HTTP requests to the
 deployed service and confirm it is responding:
 
 \`\`\`
@@ -144,7 +144,8 @@ nexus_fetch  instance_id="..."  path="/health"
 → { statusCode: 200, contentType: "application/json", body: '{"status":"online"}', truncated: false }
 \`\`\`
 
-- The Bearer token is forwarded automatically — no extra auth needed.
+- No auth is needed. In local mode no API key is sent to your service.
+- Redirects are not followed in local mode; the result includes \`location\`.
 - The target URL is constructed from the database subdomain (not user input) — no SSRF risk.
 - Response body is capped at 512 KB. Check \`statusCode\` in the result for app-level errors.
 - Supports GET, POST, PUT, PATCH, DELETE and optional request body.
