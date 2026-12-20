@@ -402,6 +402,11 @@ export async function deployWorkload(
                   "10.43.0.1/32",   // K3s API server service IP
                   "10.43.0.0/16",   // K3s service CIDR
                   "10.42.0.0/16",   // K3s pod CIDR (other namespaces)
+                  // Local mode: the platform itself (dashboard, K3s node) and
+                  // the host and LAN all sit on private addresses
+                  ...(isLocalMode()
+                    ? ["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "100.64.0.0/10", "169.254.0.0/16"]
+                    : []),
                 ],
               },
             }],
