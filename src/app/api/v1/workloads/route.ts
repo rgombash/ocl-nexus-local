@@ -13,6 +13,7 @@ import { deployWorkload } from "@/lib/nexus/ops/deploy";
 import { toResponse } from "@/lib/nexus/errors";
 import { INFRA_DOMAIN } from "@/lib/config/nexus";
 import { isAuthorized, getAuthorizationError } from "@/lib/auth/authorization";
+import { isLocalMode } from "@/lib/auth/dev-user";
 
 // ---------------------------------------------------------------------------
 // POST /api/v1/workloads
@@ -101,7 +102,7 @@ export async function POST(req: NextRequest) {
         instanceId: result.instanceId,
         instance_id: result.instanceId,
         internalUrl: result.internalUrl,
-        publicUrl: `https://${result.subdomain}.${INFRA_DOMAIN}`,
+        publicUrl: `${isLocalMode() ? "http" : "https"}://${result.subdomain}.${INFRA_DOMAIN}`,
       },
       { status: 200 }
     );

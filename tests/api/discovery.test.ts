@@ -186,6 +186,10 @@ async function main() {
     logInfo(`Public URL: ${deployData.publicUrl}`);
     logSuccess("Deploy response includes internalUrl and publicUrl");
 
+    if (deployData.publicUrl !== `http://${subdomain}.${INFRA_DOMAIN}`) {
+      throw new Error(`Deploy publicUrl should be http in local mode, got ${deployData.publicUrl}`);
+    }
+
     // Verify internal URL format — always port 80 (K8s Service port)
     const shortId = subdomain!.replace("inst-", "");
     const expectedUrl = `http://svc-${shortId}:80`;
@@ -288,7 +292,7 @@ async function main() {
       throw new Error("Internal URL mismatch between deploy and status");
     }
 
-    const expectedPublicUrl = `https://${subdomain}.${INFRA_DOMAIN}`;
+    const expectedPublicUrl = `http://${subdomain}.${INFRA_DOMAIN}`;
     if (statusData.publicUrl !== expectedPublicUrl) {
       throw new Error(`publicUrl mismatch: expected ${expectedPublicUrl}, got ${statusData.publicUrl}`);
     }
