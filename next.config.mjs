@@ -4,6 +4,9 @@ const nextConfig = {
   compiler: {
     removeConsole: process.env.NODE_ENV === 'production' ? { exclude: ['error', 'warn'] } : false,
   },
+  // Nothing uses next/image. Turning the optimizer off closes /_next/image,
+  // which has unfixed advisories in Next.js 14
+  images: { unoptimized: true },
   // Local mode has no login, so no other page may frame the dashboard
   async headers() {
     if (process.env.NEXUS_MODE !== 'local') return [];
