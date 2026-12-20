@@ -6,6 +6,7 @@ import { hasFlag } from "@/lib/flags";
 import { INFRA_DOMAIN, MARKETING_DOMAIN } from "@/lib/config/nexus";
 import { validateApiKey } from "@/lib/auth/api-auth";
 import { isLocalMode } from "@/lib/auth/dev-user";
+import { checkBrowserRequest } from "@/lib/security/browser-guard";
 
 export async function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
@@ -14,6 +15,19 @@ export async function middleware(request: NextRequest) {
   // In local mode, skip Supabase authentication entirely.
   // All requests are treated as authenticated with the dev user.
   if (isLocalMode()) {
+    // No login here, so refuse requests another web page could make the browser
+    // send. Routes that require an API key, and the health check, are exempt.
+    if (
+      !pathname.startsWith("/api/v1/") &&
+      !pathname.startsWith("/api/mcp/") &&
+      pathname !== "/api/health"
+    ) {
+      const refusal = checkBrowserRequest(request.method, request.headers);
+      if (refusal) {
+        return NextResponse.json({ error: refusal }, { status: 403 });
+      }
+    }
+
     // Skip auth processing for server-to-server API routes
     if (
       pathname.startsWith("/api/node/") ||

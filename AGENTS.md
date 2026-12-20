@@ -99,6 +99,7 @@ npm run test:ui         # UI lifecycle (deploy → poll → restart → delete)
 | `src/lib/audit.ts` | `logAction()` — all state changes must be audited |
 | `src/middleware.ts` | Local bypass + cloud M2M Bearer token validation |
 | `src/lib/auth/m2m.ts` | `authenticateApiRequest()` — auth for `/api/v1/*` handlers |
+| `src/lib/security/browser-guard.ts` | Local mode `Host`/`Origin` checks (DNS rebinding, cross-site) |
 | `src/app/api/mcp/v1/route.ts` | MCP endpoint — DO NOT TOUCH |
 | `src/app/api/v1/` | M2M REST API — DO NOT TOUCH |
 | `src/app/api/instances/` | UI API adapters (thin wrappers over ops/) |

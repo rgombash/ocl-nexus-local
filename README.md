@@ -65,7 +65,7 @@ To expose the stack anyway, on a network where you trust every device, set `NEXU
 NEXUS_BIND_ADDRESS=0.0.0.0 docker compose up -d
 ```
 
-This applies to every published port. Use a specific interface address instead of `0.0.0.0` to limit it to one network. On Docker Engine older than 28.0, hosts on the same network segment may be able to reach ports published on `127.0.0.1`, so upgrade if yours is older.
+This applies to every published port. The dashboard answers to `localhost` and IP addresses; to use a host name, also list it in `NEXUS_ALLOWED_HOSTS`. Use a specific interface address instead of `0.0.0.0` to limit it to one network. On Docker Engine older than 28.0, hosts on the same network segment may be able to reach ports published on `127.0.0.1`, so upgrade if yours is older.
 
 ---
 

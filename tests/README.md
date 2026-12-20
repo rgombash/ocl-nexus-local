@@ -29,6 +29,11 @@ All tests run against a live local stack (`docker compose up -d`). They need a r
 
 ## Tests
 
+### `npm run test:browser` — Cross-site and DNS rebinding protection
+Checks that the dashboard and its API refuse foreign `Host` and `Origin` headers. Changes nothing.
+
+---
+
 ### `npm run test:auth` — REST API authentication
 Checks that every method of every route under `src/app/api/v1/` rejects missing, malformed, unknown and spoofed credentials. Deploys nothing.
 
