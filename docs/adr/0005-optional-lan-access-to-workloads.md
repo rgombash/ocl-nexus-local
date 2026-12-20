@@ -2,7 +2,7 @@
 
 - **Status:** Proposed
 - **Date:** 2026-12-20
-- **Discussion:** link the Proposal issue here when it is opened
+- **Discussion:** [#1](https://github.com/rgombash/ocl-nexus-local/issues/1)
 
 ## Context
 
