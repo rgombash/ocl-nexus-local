@@ -18,14 +18,20 @@ export const KEYS_URL = "/dashboard/settings/keys";
 // IDE configuration snippets
 // ---------------------------------------------------------------------------
 
-/** Claude Desktop — no "type" field required */
+/**
+ * Claude Desktop only starts local (stdio) servers from its config file, so it
+ * goes through the third-party mcp-remote bridge. Needs Node.js.
+ */
 export const CLAUDE_DESKTOP_CONFIG = `{
   "mcpServers": {
     "ocl-nexus-local": {
-      "url": "http://localhost:3000/api/mcp/v1",
-      "headers": {
-        "Authorization": "Bearer YOUR_API_KEY"
-      }
+      "command": "npx",
+      "args": [
+        "-y", "mcp-remote@0.18.1",
+        "http://localhost:3000/api/mcp/v1",
+        "--header", "Authorization:\${AUTH_HEADER}"
+      ],
+      "env": { "AUTH_HEADER": "Bearer YOUR_API_KEY" }
     }
   }
 }`;

@@ -28,8 +28,8 @@ export function registerLifecycleTools(server: McpServer, ctx: McpCtx) {
         "e.g. http://svc-a1b2c3d4:80. Apps must still bind to their container port (8000 for " +
         "python-sandbox, 3000 for nodejs-sandbox) — that is what public ingress targets on the " +
         "pod directly. Never use internalUrl port for the app's bind address. " +
-        "Default instance limit: 5 concurrent workloads. " +
-        "If the limit is reached, nexus_deploy returns an error — call nexus_terminate on an " +
+        "nexus_list_workloads shows the instance limit (null means none). " +
+        "If a limit is reached, nexus_deploy returns an error — call nexus_terminate on an " +
         "existing workload first, then retry.",
       inputSchema: {
         blueprint_id: z

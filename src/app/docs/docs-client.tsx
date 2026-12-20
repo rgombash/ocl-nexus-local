@@ -248,7 +248,7 @@ export default function DocsClient() {
                   If you are using any modern agentic harness, you can try configuring it using a prompt. Get your API key and ask your agent something like this:
                 </p>
                 <blockquote className="mt-4 border-l-4 border-amber-400 pl-4 italic text-sm leading-relaxed text-amber-800 dark:border-amber-600 dark:text-amber-300">
-                  &ldquo;Please read the documentation at https://oclnexus.com/docs and the agent playbook at https://oclnexus.com/docs/playbook. Set up the OCL MCP connection and create a CLAUDE.md (or equivalent) in this project using the starter template from the docs.&rdquo;
+                  &ldquo;Please read the documentation at http://localhost:3000/docs and the agent playbook at http://localhost:3000/docs/playbook. Set up the OCL MCP connection and create a CLAUDE.md (or equivalent) in this project using the starter template from the docs.&rdquo;
                 </blockquote>
               </div>
             </section>
@@ -299,6 +299,7 @@ export default function DocsClient() {
                   <code className="rounded bg-gray-100 px-1 py-0.5 text-xs dark:bg-gray-800">claude_desktop_config.json</code>.
                   Replace <code className="rounded bg-gray-100 px-1 py-0.5 text-xs dark:bg-gray-800">YOUR_API_KEY</code> with your key from the{" "}
                   <Link href="/dashboard/settings/keys" className="text-blue-600 hover:underline dark:text-blue-400">API Keys page</Link>.
+                  This needs Node.js and uses the third-party <code className="rounded bg-gray-100 px-1 py-0.5 text-xs dark:bg-gray-800">mcp-remote</code> package, which sees your key.
                 </p>
                 <CodeBlock code={CLAUDE_DESKTOP_CONFIG} language="json" />
                 <p className="text-xs text-gray-500 dark:text-gray-500">
@@ -312,8 +313,9 @@ export default function DocsClient() {
                 <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Claude Code</h3>
                 <p className="text-sm text-gray-600 dark:text-gray-400">
                   Add the following to{" "}
-                  <code className="rounded bg-gray-100 px-1 py-0.5 text-xs dark:bg-gray-800">~/.claude/settings.json</code> (global) or{" "}
-                  <code className="rounded bg-gray-100 px-1 py-0.5 text-xs dark:bg-gray-800">.claude/settings.json</code> (per-project).
+                  <code className="rounded bg-gray-100 px-1 py-0.5 text-xs dark:bg-gray-800">.mcp.json</code> in your project root,
+                  or run <code className="rounded bg-gray-100 px-1 py-0.5 text-xs dark:bg-gray-800">claude mcp add --transport http</code>.
+                  Don&apos;t commit the file with your key in it.
                   Replace <code className="rounded bg-gray-100 px-1 py-0.5 text-xs dark:bg-gray-800">YOUR_API_KEY</code> with your key from the{" "}
                   <Link href="/dashboard/settings/keys" className="text-blue-600 hover:underline dark:text-blue-400">API Keys page</Link>.
                 </p>
@@ -321,14 +323,12 @@ export default function DocsClient() {
                   <p className="text-sm text-amber-900 dark:text-amber-300">
                     <strong>Required:</strong> the{" "}
                     <code className="rounded bg-amber-100 px-1 py-0.5 text-xs dark:bg-amber-900/50">&quot;type&quot;: &quot;http&quot;</code>{" "}
-                    field is mandatory for Claude Code and silently fails without it.
-                    Claude Desktop does not need this field.
+                    field is mandatory for Claude Code.
                   </p>
                 </div>
                 <CodeBlock code={CLAUDE_CODE_CONFIG} language="json" />
                 <p className="text-xs text-gray-500 dark:text-gray-500">
-                  File: <code className="rounded bg-gray-100 px-1 py-0.5 dark:bg-gray-700">~/.claude/settings.json</code> or{" "}
-                  <code className="rounded bg-gray-100 px-1 py-0.5 dark:bg-gray-700">.claude/settings.json</code>
+                  File: <code className="rounded bg-gray-100 px-1 py-0.5 dark:bg-gray-700">.mcp.json</code>
                 </p>
                 <VerifyCallout />
 
@@ -405,9 +405,8 @@ export default function DocsClient() {
                 <p className="text-sm leading-relaxed text-gray-700 dark:text-gray-300">
                   Workload endpoints (e.g.{" "}
                   <code className="rounded bg-gray-200 px-1 py-0.5 text-xs dark:bg-gray-700">http://inst-xxxx.localhost</code>
-                  ) are protected by your API key via Traefik ForwardAuth. Only requests with a valid{" "}
-                  <code className="rounded bg-gray-200 px-1 py-0.5 text-xs dark:bg-gray-700">Authorization: Bearer nx_...</code>{" "}
-                  header, or an active dashboard session, can reach them.
+                  ) have <strong>no authentication</strong> in local mode and use plain HTTP. By default they
+                  are only reachable from your machine. Add your own authentication to a service that needs it.
                 </p>
               </div>
             </section>

@@ -215,15 +215,15 @@ Use \`nexus_list_files\` to inspect what is on disk, \`nexus_read_file\` to retr
 
 ## Instance Limits
 
-The default limit is **5 concurrent instances**. This is a soft limit — it can be raised by
-updating the \`max_instances\` field in the database for your dev user.
+The default local user has **no instance limit** (it carries the \`is_vip\` flag). A limit applies
+only if that flag is removed: then \`max_instances\` in the database counts (default 5).
 
 Check capacity before deploying:
 \`\`\`
-nexus_list_workloads → { count: 3, limit: 5, slotsRemaining: 2 }
+nexus_list_workloads → { count: 3, limit: null, slotsRemaining: null }   # null = no limit
 \`\`\`
 
-If the limit is reached, \`nexus_deploy\` returns an error with \`current\` and \`limit\` fields.
+If a limit is set and reached, \`nexus_deploy\` returns an error with \`current\` and \`limit\` fields.
 Self-recovery: call \`nexus_terminate\` on an existing workload, then retry \`nexus_deploy\`.
 
 ## Labelling Workloads
@@ -245,8 +245,8 @@ Terminate workloads when they are no longer needed to free local resources.
 Check how many slots are in use with \`nexus_list_workloads\` before bulk deploys.
 
 ## Error Handling
-- \`INSTANCE_NOT_ACTIVE\`: pod is not running — call \`nexus_status\` or \`nexus_wait_for_ready\`
-- \`POD_NOT_READY\`: pod is starting up — use \`nexus_wait_for_ready\` instead of retrying manually
+- \`Instance is not active\`: pod is not running — call \`nexus_status\` or \`nexus_wait_for_ready\`
+- \`Pod not found or not running\`: pod is starting up — use \`nexus_wait_for_ready\` instead of retrying manually
 - \`nexus_fetch\` timeout: pod may not have finished starting — call \`nexus_wait_for_ready\` first
 - Connection refused on workload URL: check that \`*.localhost\` resolves on your OS (see README DNS section)
 `;
