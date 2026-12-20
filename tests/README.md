@@ -133,7 +133,7 @@ docker compose logs nexus-init | grep "nx_"
 ```
 
 ### "Instance did not reach running state"
-- Check K3s is healthy: `docker compose exec nexus-k3s k3s kubectl get pods -A`
+- Check K3s is healthy: `docker compose exec nexus-k3s kubectl get pods -A`
 - Check app logs: `docker compose logs nexus-app`
 - The stack may still be starting — wait 30–60 s after K3s reports healthy
 

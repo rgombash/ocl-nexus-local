@@ -264,8 +264,8 @@ docker compose down
 docker compose down -v
 
 # Inspect the K3s cluster
-docker compose exec nexus-k3s k3s kubectl get pods -A
-docker compose exec nexus-k3s k3s kubectl get ingress -A
+docker compose exec nexus-k3s kubectl get pods -A
+docker compose exec nexus-k3s kubectl get ingress -A
 ```
 
 ---
@@ -334,6 +334,17 @@ Wait for `nexus-db` to reach the **healthy** state (not just "running"):
 docker compose ps   # check STATUS column
 docker compose restart nexus-db nexus-app
 ```
+
+### Workload stays in "Starting" (disk pressure)
+
+If the host disk is almost full (about 90% used), K3s refuses to schedule new pods. Check:
+
+```bash
+docker compose exec nexus-k3s kubectl describe node nexus-k3s | grep -i pressure
+docker compose exec nexus-k3s kubectl get pods -A   # your pod is Pending
+```
+
+`DiskPressure True` means that is the cause. Free disk space, and the pod starts within a minute or two. If you can't, see [Running on a nearly full disk](DOCKER.md#running-on-a-nearly-full-disk).
 
 ### Full reset (deletes all workload data)
 

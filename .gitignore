@@ -40,3 +40,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Local Compose overrides (e.g. kubelet eviction thresholds, see DOCKER.md)
+docker-compose.override.yml

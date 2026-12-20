@@ -286,6 +286,17 @@ docker compose restart nexus-db
 docker compose restart nexus-app
 ```
 
+### Workload stays in "Starting" (disk pressure)
+
+If the host disk is almost full (about 90% used), K3s refuses to schedule new pods. Check:
+
+```bash
+docker compose exec nexus-k3s kubectl describe node nexus-k3s | grep -i pressure
+docker compose exec nexus-k3s kubectl get pods -A   # your pod is Pending
+```
+
+`DiskPressure True` means that is the cause. Free disk space, and the pod starts within a minute or two. If you can't, see [Running on a nearly full disk](DOCKER.md#running-on-a-nearly-full-disk).
+
 ### Reset Everything
 
 **WARNING: Deletes all data**
@@ -310,7 +321,7 @@ docker compose logs nexus-init | grep "nx_"  # Get new API key
 2. **Try MCP tools** in Claude Desktop
 3. **Explore blueprints:** python-sandbox, nodejs-sandbox, hello-world
 4. **Read docs:** http://localhost:3000/docs
-5. **Check K3s:** `docker compose exec nexus-k3s k3s kubectl get pods -A`
+5. **Check K3s:** `docker compose exec nexus-k3s kubectl get pods -A`
 
 ## Advanced Usage
 

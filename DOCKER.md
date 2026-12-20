@@ -158,6 +158,42 @@ docker compose exec nexus-app env | grep -E "NEXUS_MODE|DATABASE_URL|ENCRYPTION_
 
 Ensure `ENCRYPTION_KEY` in `.env` is exactly 32 ASCII characters.
 
+### Workload stays in "Starting" (disk pressure)
+
+K3s marks the node `DiskPressure` when the host disk passes about 90% used, and then schedules no new pods. Check with:
+
+```bash
+docker compose exec nexus-k3s kubectl describe node nexus-k3s | grep -i pressure
+```
+
+The fix is to free disk space (`docker system df` shows what Docker uses; `docker image prune` and `docker builder prune` remove what no container needs). See the next section if you can't.
+
+### Running on a nearly full disk
+
+You can make the kubelet evict at 1% free instead of about 10%. **Risk:** it no longer protects the host. If something else fills the disk, workloads and Docker fail with write errors, so watch `df -h /`.
+
+Create `docker-compose.override.yml` next to `docker-compose.yml` (Compose loads it on its own, and git ignores it). A `command` list replaces the original, so it repeats the existing flags:
+
+```yaml
+services:
+  nexus-k3s:
+    command:
+      - server
+      - --node-name=nexus-k3s
+      - --write-kubeconfig-mode=644
+      - --tls-san=nexus-k3s
+      - --bind-address=0.0.0.0
+      - --https-listen-port=6443
+      - --flannel-backend=vxlan
+      - --kube-apiserver-arg=default-not-ready-toleration-seconds=30
+      - --kube-apiserver-arg=default-unreachable-toleration-seconds=30
+      - --kube-controller-manager-arg=node-monitor-grace-period=20s
+      - --kubelet-arg=eviction-hard=imagefs.available<1%,nodefs.available<1%
+      - --kubelet-arg=eviction-minimum-reclaim=imagefs.available=500Mi,nodefs.available=500Mi
+```
+
+Then recreate K3s (your data stays): `docker compose up -d --no-deps nexus-k3s`. Delete the file and run the same command to go back to the default. If you change the K3s flags in `docker-compose.yml` later, update your override to match.
+
 ### Reset Everything
 **WARNING: This deletes all data**
 
