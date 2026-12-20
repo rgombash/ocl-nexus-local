@@ -1,0 +1,28 @@
+name: Proposal
+description: Suggest a change that needs a decision before work starts (architecture, API or MCP contract, security model)
+labels: ["proposal"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What is wrong or missing? Who is affected?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: What do you suggest? Say if it changes the REST or MCP interface.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+    validations:
+      required: false
+  - type: markdown
+    attributes:
+      value: |
+        When the discussion settles, the decision is written down as an ADR in `docs/adr/` by a pull request. Don't post security vulnerabilities here: see SECURITY.md.

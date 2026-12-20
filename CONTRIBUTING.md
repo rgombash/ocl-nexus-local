@@ -40,6 +40,10 @@ If you contribute a meaningful change, please update `AGENTS.md` accordingly (ne
 - Changes to `src/app/api/mcp/v1/` or `src/app/api/v1/` — public API contracts
 - New dependencies
 
+## How We Decide
+
+Bug fixes and small improvements need no ceremony: open a PR. For anything that is hard to reverse (architecture, the security model, the REST or MCP interface), open a [Proposal issue](../../issues/new?template=proposal.yml) first. Once the discussion settles, the decision is recorded as an ADR in [docs/adr/](docs/adr/README.md), through a PR you can review. Read the existing ADRs before proposing a change to something they cover.
+
 ## Pull Request Process
 
 1. Fork the repository and create a feature branch from `main`

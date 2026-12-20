@@ -405,6 +405,11 @@ Health reconciliation: compares `app-{shortId}` Deployments in `u-00000000` agai
 - **`local-client.ts` `.range()` requires COUNT** — When `countMode=true` (from `.select("*", { count: "exact" })`), a separate `SELECT COUNT(*)` is run. Required for Activity Logs pagination. Do not remove the count branch
 - **Local mode bypasses ALL authorization** — `isAuthorized()` returns `true` immediately. No balance check. No VIP check. Don't rely on either for feature gating
 
+## Decisions and Contracts
+
+- Read `docs/adr/` before changing security behaviour (ports, API key checks, NetworkPolicy) or anything that branches on local/cloud. Don't undo an accepted ADR: write a new one that supersedes it.
+- The REST (`/api/v1/*`) and MCP interfaces must stay the same or as similar as possible between local and cloud (ADR 0004). Don't rename routes, tools, arguments or response fields without updating `docs/spec/` and applying the change to both paths.
+
 ## Further Reading
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for a visual overview of Docker services, request flows, the K8s resource lifecycle, NetworkPolicy rules, and local-mode dual paths.
