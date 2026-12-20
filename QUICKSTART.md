@@ -68,32 +68,19 @@ After either step, keep `INFRA_DOMAIN=localhost` (the default) and workloads are
 
 ## 5-Minute Setup
 
-### 1. Generate Encryption Key
+### 1. Set Your Encryption Key
 
 ```bash
-openssl rand -hex 32
+test -e .env || python3 -c "import secrets; print('ENCRYPTION_KEY=' + secrets.token_urlsafe(24)[:32])" > .env
 ```
 
-Copy the output (you'll need it in the next step).
+Docker Compose reads `.env`, **not** `.env.local`. The key must be exactly 32 ASCII characters. Without it, a default that is public in this repository is used.
 
-### 2. Configure Environment
+### 2. Check It Was Picked Up
 
 ```bash
-cp .env.local.example .env.local
-nano .env.local  # or use your favorite editor
+docker compose config | grep ENCRYPTION_KEY
 ```
-
-**Replace this line:**
-```env
-ENCRYPTION_KEY=REPLACE_WITH_YOUR_32_BYTE_HEX_KEY
-```
-
-**With your generated key:**
-```env
-ENCRYPTION_KEY=a1b2c3d4e5f67890...  # paste your key here
-```
-
-Save and exit.
 
 ### 3. Launch Stack
 

@@ -13,26 +13,22 @@ OCL Nexus Local is an open-source compute fabric that provides a frictionless, l
 
 ## Quick Start
 
-### 1. Generate an encryption key
+### 1. Set your encryption key
 
-The key must be **exactly 32 ASCII characters** (used as raw AES-256-GCM key bytes):
+Stored secrets are encrypted with `ENCRYPTION_KEY`, which must be **exactly 32 ASCII characters**. If you don't set one, a default that is public in this repository is used.
 
-```bash
-python3 -c "import secrets; print(secrets.token_urlsafe(24)[:32])"
-# or
-openssl rand -base64 24 | head -c 32
-```
-
-### 2. Configure environment
+Docker Compose reads it from a `.env` file next to `docker-compose.yml` (**not** from `.env.local`). This creates one, and leaves an existing `.env` alone:
 
 ```bash
-cp .env.local.example .env.local
+test -e .env || python3 -c "import secrets; print('ENCRYPTION_KEY=' + secrets.token_urlsafe(24)[:32])" > .env
 ```
 
-Edit `.env.local` and set your generated key:
+> **Existing install?** Secrets saved under the old key can't be decrypted with a new one. Re-enter your Config Vault variables after changing it.
 
-```env
-ENCRYPTION_KEY=your-generated-32-char-key-here
+### 2. Check it was picked up
+
+```bash
+docker compose config | grep ENCRYPTION_KEY
 ```
 
 ### 3. Start the stack

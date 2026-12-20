@@ -2,10 +2,9 @@
 # OCL Nexus Local — Docker Compose Stack
 # ═══════════════════════════════════════════════════════════════════════════
 # Quick Start:
-#   1. Generate encryption key: openssl rand -hex 32
-#   2. Copy .env.local.example to .env.local and add encryption key
-#   3. docker compose up -d
-#   4. Visit http://localhost:3000/dashboard
+#   1. Put ENCRYPTION_KEY=<32 ASCII chars> in .env (Compose ignores .env.local)
+#   2. docker compose up -d
+#   3. Visit http://localhost:3000/dashboard
 #
 # Network exposure:
 #   All ports are published on 127.0.0.1 only. The dashboard and its API have
