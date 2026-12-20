@@ -384,7 +384,7 @@ docker compose logs nexus-init | grep "nx_"   # retrieve new API key
 ## Community
 
 - **Discord:** [Join the #ocl-nexus-local channel](https://discord.gg/vukKe4XAbp)
-- **Issues:** [GitHub Issues](https://github.com/your-org/ocl-nexus-local/issues) for bugs and feature requests
+- **Issues:** [GitHub Issues](https://github.com/rgombash/ocl-nexus-local/issues) for bugs and feature requests
 - **Security:** See [SECURITY.md](SECURITY.md) — please email rather than opening a public issue for vulnerabilities
 - **Contributing:** See [CONTRIBUTING.md](CONTRIBUTING.md)
 

@@ -10,7 +10,7 @@ Read **[AGENTS.md](AGENTS.md)** and **[ARCHITECTURE.md](ARCHITECTURE.md)**. They
 
 ```bash
 # Clone and start the full stack (hot reload)
-git clone https://github.com/your-org/ocl-nexus-local
+git clone https://github.com/rgombash/ocl-nexus-local
 cd ocl-nexus-local
 grep -qs '^ENCRYPTION_KEY=' .env || python3 -c "import secrets; print('ENCRYPTION_KEY=' + secrets.token_urlsafe(24)[:32])" >> .env
 docker compose -f docker-compose.yml -f docker-compose.dev.yml up
