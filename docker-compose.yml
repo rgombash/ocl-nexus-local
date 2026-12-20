@@ -36,7 +36,7 @@ services:
       timeout: 5s
       retries: 5
     networks:
-      - nexus-network
+      - nexus-db-network
 
   # ─── K3s Kubernetes Cluster ────────────────────────────────────────────────
   nexus-k3s:
@@ -130,6 +130,7 @@ services:
       - "${NEXUS_BIND_ADDRESS:-127.0.0.1}:3000:3000"
     networks:
       - nexus-network
+      - nexus-db-network
     healthcheck:
       test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:3000/api/health || exit 1"]
       interval: 30s
@@ -182,13 +183,15 @@ services:
       - ./migrations:/migrations:ro
     entrypoint: ["/bin/sh", "/init-local.sh"]
     networks:
-      - nexus-network
+      - nexus-db-network
 
   # ─── pgweb (PostgreSQL Web Interface) ──────────────────────────────────────
   pgweb:
     image: sosedoff/pgweb:latest
     container_name: nexus-pgweb
     restart: unless-stopped
+    # Opt-in: docker compose --profile pgweb up -d
+    profiles: ["pgweb"]
     depends_on:
       nexus-db:
         condition: service_healthy
@@ -197,7 +200,7 @@ services:
     ports:
       - "${NEXUS_BIND_ADDRESS:-127.0.0.1}:8082:8081"
     networks:
-      - nexus-network
+      - nexus-db-network
     command: ["pgweb", "--bind=0.0.0.0", "--listen=8081", "--url=postgres://nexus:nexus@nexus-db:5432/nexus?sslmode=disable"]
 
 # ─── Volumes ─────────────────────────────────────────────────────────────────
@@ -212,4 +215,8 @@ volumes:
 # ─── Networks ────────────────────────────────────────────────────────────────
 networks:
   nexus-network:
+    driver: bridge
+  # Postgres and pgweb. K3s is deliberately not attached, so workloads can't
+  # reach the database.
+  nexus-db-network:
     driver: bridge
