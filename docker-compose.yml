@@ -97,7 +97,7 @@ services:
       NEXT_PUBLIC_NEXUS_MODE: local  # Browser-side mode detection
       
       # Domains
-      INFRA_DOMAIN: localhost
+      INFRA_DOMAIN: ${INFRA_DOMAIN:-localhost}
       MARKETING_DOMAIN: localhost
       NEXT_PUBLIC_SITE_URL: http://localhost:3000
       

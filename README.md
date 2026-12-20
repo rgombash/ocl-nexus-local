@@ -17,10 +17,10 @@ OCL Nexus Local is an open-source compute fabric that provides a frictionless, l
 
 Stored secrets are encrypted with `ENCRYPTION_KEY`, which must be **exactly 32 ASCII characters**. If you don't set one, a default that is public in this repository is used.
 
-Docker Compose reads it from a `.env` file next to `docker-compose.yml` (**not** from `.env.local`). This creates one, and leaves an existing `.env` alone:
+Docker Compose reads it from a `.env` file next to `docker-compose.yml` (**not** from `.env.local`). This adds a key to it, unless it already has one:
 
 ```bash
-test -e .env || python3 -c "import secrets; print('ENCRYPTION_KEY=' + secrets.token_urlsafe(24)[:32])" > .env
+grep -qs '^ENCRYPTION_KEY=' .env || python3 -c "import secrets; print('ENCRYPTION_KEY=' + secrets.token_urlsafe(24)[:32])" >> .env
 ```
 
 > **Existing install?** Secrets saved under the old key can't be decrypted with a new one. Re-enter your Config Vault variables after changing it.
@@ -100,10 +100,16 @@ Deployed workloads are served at `http://inst-{id}.{INFRA_DOMAIN}`. The default 
 
 `*.localtest.me` is a public DNS service that resolves every subdomain to `127.0.0.1`.
 
-In `.env.local` (or `docker-compose.yml`):
-```env
-INFRA_DOMAIN=localtest.me
+Add it to the `.env` file next to `docker-compose.yml` (Docker Compose does **not** read `.env.local`), then recreate the app:
+
+```bash
+echo 'INFRA_DOMAIN=localtest.me' >> .env
+docker compose up -d
 ```
+
+Workloads deployed before the change keep their old host name; delete and redeploy them.
+
+Some routers and DNS servers drop public answers that point to `127.0.0.1`. If `ping test.localtest.me` can't resolve the name, use Option B.
 
 Workloads become accessible at `http://inst-{id}.localtest.me`.
 

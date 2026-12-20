@@ -37,10 +37,16 @@ Deployed workloads are accessed at `http://inst-{id}.localhost` (or `http://inst
 
 `*.localtest.me` is a public DNS service that resolves every subdomain to `127.0.0.1`. No local changes needed.
 
-In `.env.local`, change:
-```env
-INFRA_DOMAIN=localtest.me
+Add it to the `.env` file next to `docker-compose.yml` (Docker Compose does **not** read `.env.local`), then recreate the app:
+
+```bash
+echo 'INFRA_DOMAIN=localtest.me' >> .env
+docker compose up -d
 ```
+
+Workloads deployed before the change keep their old host name; delete and redeploy them.
+
+Some routers and DNS servers drop public answers that point to `127.0.0.1`. If `ping test.localtest.me` can't resolve the name, use Option B.
 
 Workloads will be accessible at `http://inst-{id}.localtest.me`.
 
@@ -71,7 +77,7 @@ After either step, keep `INFRA_DOMAIN=localhost` (the default) and workloads are
 ### 1. Set Your Encryption Key
 
 ```bash
-test -e .env || python3 -c "import secrets; print('ENCRYPTION_KEY=' + secrets.token_urlsafe(24)[:32])" > .env
+grep -qs '^ENCRYPTION_KEY=' .env || python3 -c "import secrets; print('ENCRYPTION_KEY=' + secrets.token_urlsafe(24)[:32])" >> .env
 ```
 
 Docker Compose reads `.env`, **not** `.env.local`. The key must be exactly 32 ASCII characters. Without it, a default that is public in this repository is used.

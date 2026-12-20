@@ -12,9 +12,9 @@ Run the entire OCL Nexus platform locally with a single command.
 ### 2. Setup
 
 ```bash
-# Create .env with your own 32-character encryption key (keeps an existing .env).
+# Add your own 32-character encryption key to .env (keeps an existing key).
 # Docker Compose reads .env, not .env.local.
-test -e .env || python3 -c "import secrets; print('ENCRYPTION_KEY=' + secrets.token_urlsafe(24)[:32])" > .env
+grep -qs '^ENCRYPTION_KEY=' .env || python3 -c "import secrets; print('ENCRYPTION_KEY=' + secrets.token_urlsafe(24)[:32])" >> .env
 ```
 
 ### 3. Launch
@@ -204,7 +204,7 @@ See `.env.local.example` for full list. Critical variables:
 - `DATABASE_URL` — Auto-configured for Docker network
 - `ENCRYPTION_KEY` — set in `.env`, exactly 32 ASCII characters (not hex)
 - `KUBECONFIG_PATH` — Auto-configured for shared volume
-- `INFRA_DOMAIN=localhost` — Uses .localhost subdomains
+- `INFRA_DOMAIN=localhost` — Uses .localhost subdomains; set it in `.env` to change it
 
 ## Volumes
 
